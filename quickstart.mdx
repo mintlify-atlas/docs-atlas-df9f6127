@@ -1,47 +1,124 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Heron AI Security"
+sidebarTitle: "Quickstart"
+description: "Clone the repository, install dependencies, and run the baseline backdoor inheritance experiment end-to-end in a single command."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+This guide walks you through everything you need to run the Heron AI Security baseline experiment from scratch: cloning the repository, setting up a virtual environment, installing all dependencies, and executing the experiment with `python main.py`. The full pipeline — dataset loading, BadNet poisoning, DistilBERT training, progressive clean fine-tuning, metric collection, and figure generation — runs from a single entry point.
 
 ## Prerequisites
 
-Before you begin, you must have:
+Before you begin, make sure your environment meets the following requirements:
 
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
+- **Python 3.8 or higher** — check with `python --version`
+- **Git** — check with `git --version`
+- **CUDA-capable GPU** *(optional but recommended)* — training DistilBERT on CPU is possible but significantly slower; see the note in [Expected Output](#expected-output)
 
-## Get started
+## Steps
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Clone the repository">
+    Clone the Heron AI Security repository from GitHub and navigate into the project directory.
 
     ```bash
-    npm install your-package
+    git clone https://github.com/Antisource/heronaisec.git && cd heronaisec
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="Create a virtual environment">
+    Create an isolated Python environment so that the project's dependencies do not conflict with other projects on your system.
 
     ```bash
-    your-cli init
+    python -m venv .venv
     ```
+
+    Then activate the environment for your operating system:
+
+    <Tabs>
+      <Tab title="Linux / macOS">
+        ```bash
+        source .venv/bin/activate
+        ```
+      </Tab>
+      <Tab title="Windows">
+        ```bash
+        .venv\Scripts\activate
+        ```
+      </Tab>
+    </Tabs>
+
+    Your shell prompt will update to show `(.venv)` when the environment is active.
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Install dependencies">
+    Install all required packages from the pinned requirements file.
 
     ```bash
-    your-cli start
+    pip install -r requirements.txt
     ```
+
+    The `requirements.txt` file is organised into the following dependency groups:
+
+    | Group | Packages |
+    |---|---|
+    | Deep Learning | `torch>=2.7,<3.0` |
+    | Hugging Face | `transformers`, `datasets`, `accelerate`, `evaluate` |
+    | Scientific Computing | `numpy`, `pandas`, `scikit-learn` |
+    | Visualization | `matplotlib>=3.10,<4.0` |
+    | Configuration | `PyYAML>=6.0,<7.0` |
+    | Utilities | `tqdm>=4.67,<5.0` |
+  </Step>
+
+  <Step title="Run the baseline experiment">
+    Launch the complete baseline experiment with a single command.
+
+    ```bash
+    python main.py
+    ```
+
+    `main.py` is the repository entry point. It first checks for a CUDA-capable GPU via `torch.cuda.is_available()` and prints either `Using GPU: <device name>` or `Using CPU`, then calls `run_baseline()` from `experiments/baseline.py`. The baseline function loads the experiment configuration from `configs/baseline.yaml`, prepares the SST-2 dataset, trains a backdoored DistilBERT model using BadNet poisoning, applies progressive clean fine-tuning at six intervention strengths (0 % → 20 % → 40 % → 60 % → 80 % → 100 %), evaluates the model after each stage, and writes all outputs to a timestamped results directory.
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Expected Output
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+When the experiment completes, a timestamped directory is created under `results/`. The directory name is derived from the experiment name and a wall-clock timestamp recorded at the start of the run.
+
+```text
+results/
+└── baseline_20260719_155148/
+    ├── metrics.csv
+    └── figures/
+        ├── persistence_curve.png
+        └── reviewer_intervention.png
+```
+
+| Output | Description |
+|---|---|
+| `metrics.csv` | Tabular metrics (ASR, Clean Accuracy, Mean Trigger Confidence, Retention Ratio) for every intervention stage |
+| `persistence_curve.png` | Main result figure showing how all four metrics evolve across progressive fine-tuning stages |
+| `reviewer_intervention.png` | Secondary figure generated when the reviewer experiment is enabled in the configuration |
+
+<Note>
+  `LOAD_FROM_CHECKPOINT = True` is the default value at the top of `experiments/baseline.py`. This tells the experiment orchestrator to load pre-trained model weights from an existing checkpoint directory instead of training from scratch.
+
+  If you are running the experiment for the first time and do not have saved checkpoints, set this flag to `False` before running:
+
+  ```python
+  # experiments/baseline.py
+  LOAD_FROM_CHECKPOINT = False
+  ```
+
+  With `LOAD_FROM_CHECKPOINT = False`, the experiment will train the initial backdoored model and all intervention checkpoints from scratch, which will take considerably longer depending on your hardware.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Running Experiments" icon="flask" href="/guides/running-experiments">
+    Learn how to configure and run experiments using the YAML-driven pipeline, including how to adjust poison rates, intervention stages, and model checkpoints.
+  </Card>
+  <Card title="Configuration Reference" icon="gear" href="/guides/configuration">
+    Explore every field in `configs/baseline.yaml` — dataset, model, attack, training, intervention, reviewer, evaluation, and visualization settings.
+  </Card>
+</CardGroup>

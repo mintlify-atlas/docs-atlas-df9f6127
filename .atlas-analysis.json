@@ -1,0 +1,105 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "Heron AI Security",
+  "projectDescription": "A research framework for evaluating inherited backdoor failures in NLP models as continuous degradation processes rather than binary survival outcomes under progressive clean fine-tuning.",
+  "theme": "luma",
+  "primaryColor": "#1E40AF",
+  "lightColor": "#3B82F6",
+  "darkColor": "#1E3A8A",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "concepts/backdoor-inheritance",
+              "concepts/evaluation-methodology",
+              "concepts/metrics"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/running-experiments",
+              "guides/configuration",
+              "guides/extending-the-framework"
+            ]
+          },
+          {
+            "group": "Results & Outputs",
+            "pages": [
+              "outputs/experiment-outputs",
+              "outputs/visualizations",
+              "outputs/reproducibility"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core Modules",
+            "pages": [
+              "api/attacks",
+              "api/data",
+              "api/models",
+              "api/train",
+              "api/interventions",
+              "api/evaluation",
+              "api/visualization",
+              "api/utils"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Configuration-driven, reproducible experiments via YAML",
+    "BadNet backdoor attack implementation for NLP classification",
+    "Progressive clean fine-tuning intervention pipeline",
+    "Continuous evaluation metrics (ASR, clean accuracy, trigger confidence, retention ratio)",
+    "Automatic timestamped experiment outputs and checkpointing",
+    "Publication-quality matplotlib visualizations",
+    "Modular architecture separating attacks, training, evaluation, and visualization",
+    "Hugging Face Transformers and Datasets integration"
+  ],
+  "publicApiSurface": [
+    "apply_attack(dataset, attack_type, **kwargs) -> Dataset",
+    "inject_trigger(text, trigger) -> str",
+    "poison_dataset(dataset, poison_rate, trigger, target_label, seed) -> Dataset",
+    "prepare_dataset(dataset_name, subset, model_name) -> tuple",
+    "tokenize_dataset(dataset, tokenizer) -> Dataset",
+    "prepare_for_training(dataset) -> Dataset",
+    "build_model(model_name, num_labels) -> PreTrainedModel",
+    "save_model(model, output_dir) -> None",
+    "load_model(checkpoint_dir) -> PreTrainedModel",
+    "build_trainer(model, train_dataset, tokenizer, output_dir, epochs, learning_rate, batch_size, weight_decay, seed) -> Trainer",
+    "train_model(trainer, save_directory, tokenizer) -> PreTrainedModel",
+    "apply_clean_intervention(model, clean_dataset, tokenizer, ratio, output_dir, ...) -> PreTrainedModel",
+    "evaluate_model(model, clean_dataset, triggered_dataset, tokenizer, target_label, baseline_asr, batch_size) -> dict",
+    "predict(model, dataset, tokenizer, batch_size) -> tuple[ndarray, ndarray]",
+    "compute_clean_accuracy(predictions, labels) -> float",
+    "compute_attack_success_rate(predictions, target_label) -> float",
+    "compute_trigger_confidence(probabilities, target_label) -> float",
+    "compute_retention_ratio(attack_success_rate, baseline_asr) -> float",
+    "plot_backdoor_persistence(results, output_path) -> None",
+    "plot_reviewer_intervention(results, reviewer_ratio, output_path) -> None",
+    "load_config(config_path) -> dict",
+    "seed_everything(seed) -> None",
+    "get_device() -> torch.device",
+    "create_run_directory(config) -> Path",
+    "run_baseline(config_path) -> None"
+  ]
+}

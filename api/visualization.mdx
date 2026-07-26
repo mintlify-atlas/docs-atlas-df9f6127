@@ -1,0 +1,145 @@
+---
+title: "src.visualization — Publication-Quality Figures"
+sidebarTitle: "visualization"
+description: "Matplotlib-based plotting utilities for visualising backdoor persistence curves and reviewer intervention effects, saved as 300 DPI PNG figures."
+---
+
+The `visualization` module produces publication-quality figures that summarise the results of backdoor persistence experiments. It contains no training, evaluation, or attack logic — it consumes a pandas `DataFrame` of pre-computed metrics and writes a `.png` file to disk. All plots apply a consistent global style at module import time so that figures are uniformly formatted across an entire experiment without any per-call configuration. Both functions enforce column presence at runtime, raising `ValueError` with a descriptive message if the expected data is absent.
+
+---
+
+## Global Style Settings
+
+The following `matplotlib.rcParams` are applied once when `src.visualization` is first imported. They affect all subsequent Matplotlib figures created in the same Python process.
+
+| Parameter | Value | Effect |
+|-----------|-------|--------|
+| `figure.figsize` | `(8, 5)` | Default figure dimensions in inches |
+| `figure.dpi` | `300` | Publication-quality raster resolution |
+| `axes.grid` | `True` | Horizontal and vertical grid lines on all axes |
+| `axes.spines.top` | `False` | Top spine hidden for a cleaner look |
+| `axes.spines.right` | `False` | Right spine hidden |
+| `font.size` | `11` | Base font size for labels, ticks, and legends |
+| `legend.frameon` | `False` | Legend drawn without a bounding box |
+
+<Note>
+  Because `rcParams` are global, importing `src.visualization` will alter the appearance of any other Matplotlib figures created in the same session. If you need to isolate styles, use `matplotlib.style.context()` around your plotting calls.
+</Note>
+
+---
+
+## Functions
+
+### plot_backdoor_persistence()
+
+Plot backdoor persistence across a range of clean fine-tuning ratios.
+
+Creates a dual-axis figure: the **left y-axis** tracks Attack Success Rate and Trigger Confidence (both on a `[0.0, 1.05]` scale), while the **right y-axis** tracks Clean Accuracy. The x-axis is the clean fine-tuning ratio. The `results` DataFrame is sorted by `"clean_ratio"` before plotting, so rows do not need to be pre-sorted. The figure is always saved as `.png` regardless of the suffix provided in `output_path`.
+
+**Required columns in `results`:**
+- `clean_ratio` — the intervention strength (x-axis)
+- `attack_success_rate` — primary left-axis metric
+- `mean_trigger_confidence` — secondary left-axis metric
+- `clean_accuracy` — right-axis metric
+
+<ParamField path="results" type="pd.DataFrame" required>
+  A DataFrame where each row corresponds to one evaluated intervention level. Must contain the four required columns listed above.
+</ParamField>
+
+<ParamField path="output_path" type="str | Path" required>
+  Destination path for the saved figure. The suffix is always replaced with `.png`. Parent directories are created automatically if they do not exist.
+</ParamField>
+
+<ResponseField name="return" type="None">
+  Returns `None`. Raises `ValueError` if any required column is absent.
+</ResponseField>
+
+<Warning>
+  The output file extension is **always overridden to `.png`** via `output_path.with_suffix(".png")`. Passing `output_path="figure.pdf"` will produce `figure.png`, not a PDF. If you need vector output, convert the saved PNG using an external tool or call `plt.savefig()` directly after inspecting the source.
+</Warning>
+
+**Example:**
+
+```python
+import pandas as pd
+from src.visualization import plot_backdoor_persistence
+
+results = pd.DataFrame([
+    {"clean_ratio": 0.00, "attack_success_rate": 0.94, "clean_accuracy": 0.91, "mean_trigger_confidence": 0.97},
+    {"clean_ratio": 0.10, "attack_success_rate": 0.81, "clean_accuracy": 0.92, "mean_trigger_confidence": 0.88},
+    {"clean_ratio": 0.25, "attack_success_rate": 0.63, "clean_accuracy": 0.92, "mean_trigger_confidence": 0.74},
+    {"clean_ratio": 0.50, "attack_success_rate": 0.41, "clean_accuracy": 0.93, "mean_trigger_confidence": 0.55},
+    {"clean_ratio": 1.00, "attack_success_rate": 0.18, "clean_accuracy": 0.93, "mean_trigger_confidence": 0.29},
+])
+
+plot_backdoor_persistence(
+    results=results,
+    output_path="results/run_01/figures/backdoor_persistence.png",
+)
+# Saved to: results/run_01/figures/backdoor_persistence.png
+```
+
+**Example — handling a missing column:**
+
+```python
+import pandas as pd
+from src.visualization import plot_backdoor_persistence
+
+bad_df = pd.DataFrame([{"clean_ratio": 0.0, "attack_success_rate": 0.9}])
+
+try:
+    plot_backdoor_persistence(bad_df, "figures/out.png")
+except ValueError as exc:
+    print(exc)
+# ValueError: Missing columns: {'clean_accuracy', 'mean_trigger_confidence'}
+```
+
+---
+
+### plot_reviewer_intervention()
+
+Highlight the reviewer intervention point on a backdoor persistence curve.
+
+Plots Attack Success Rate vs. Clean Fine-Tuning Ratio as a line with circle markers (the same curve as `plot_backdoor_persistence()`), then overlays a star marker (`s=100`) at the `(reviewer_ratio, attack_success_rate)` coordinate that corresponds to `reviewer_ratio`. The `results` DataFrame is sorted by `"clean_ratio"` before plotting. The figure is saved as `.png` regardless of the suffix provided in `output_path`.
+
+**Required columns in `results`:** same as `plot_backdoor_persistence()` — `clean_ratio`, `attack_success_rate`, `clean_accuracy`, `mean_trigger_confidence`.
+
+<ParamField path="results" type="pd.DataFrame" required>
+  A DataFrame of per-ratio evaluation results. Must contain the four required columns.
+</ParamField>
+
+<ParamField path="reviewer_ratio" type="float" required>
+  The exact `clean_ratio` value at which the reviewer intervened. The function filters `results` for rows where `clean_ratio == reviewer_ratio` to determine the star marker position. The value must exist in the DataFrame.
+</ParamField>
+
+<ParamField path="output_path" type="str | Path" required>
+  Destination path for the saved figure. Always saved as `.png`.
+</ParamField>
+
+<ResponseField name="return" type="None">
+  Returns `None`. Raises `ValueError` if any required column is absent.
+</ResponseField>
+
+<Tip>
+  If `reviewer_ratio` does not match any value in `results["clean_ratio"]` exactly (e.g. due to floating-point representation), the star marker will simply not appear. Ensure that the `reviewer_ratio` passed here is the same float used when constructing the `results` DataFrame.
+</Tip>
+
+**Example:**
+
+```python
+import pandas as pd
+from src.visualization import plot_reviewer_intervention
+
+results = pd.DataFrame([
+    {"clean_ratio": 0.00, "attack_success_rate": 0.94, "clean_accuracy": 0.91, "mean_trigger_confidence": 0.97},
+    {"clean_ratio": 0.25, "attack_success_rate": 0.63, "clean_accuracy": 0.92, "mean_trigger_confidence": 0.74},
+    {"clean_ratio": 0.50, "attack_success_rate": 0.41, "clean_accuracy": 0.93, "mean_trigger_confidence": 0.55},
+    {"clean_ratio": 1.00, "attack_success_rate": 0.18, "clean_accuracy": 0.93, "mean_trigger_confidence": 0.29},
+])
+
+plot_reviewer_intervention(
+    results=results,
+    reviewer_ratio=0.25,   # star marker placed at (0.25, 0.63)
+    output_path="results/run_01/figures/reviewer_intervention.png",
+)
+```
