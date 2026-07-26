@@ -28,7 +28,7 @@ Changing any variable in the config file and re-running `python main.py` produce
 
 ## Timestamped Outputs
 
-Every run creates a unique output directory via `create_run_directory()` in `src/utils.py`. The directory name is constructed from the experiment name and a `YYYYMMDD_HHMMSS` timestamp produced by `timestamp()`:
+Every run creates a unique output directory by combining the experiment name with a `YYYYMMDD_HHMMSS` timestamp produced by `timestamp()` from `src/utils.py`:
 
 ```text
 results/
@@ -47,7 +47,7 @@ Model checkpoints are saved at every intervention stage using `save_model()` and
 
 ```text
 checkpoints/
-├── baseline_checkpoint/
+├── baseline/
 ├── checkpoint_20/
 ├── checkpoint_40/
 ├── checkpoint_60/

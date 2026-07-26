@@ -1,6 +1,6 @@
 ---
 title: "src.train — Hugging Face Trainer Configuration"
-sidebarTitle: "train"
+sidebarTitle: "Train"
 description: "Utilities for configuring a Hugging Face Trainer with dynamic padding, then running fine-tuning and saving both model weights and the tokenizer."
 ---
 
@@ -25,7 +25,7 @@ Creates a `TrainingArguments` object with opinionated defaults for reproducible 
 </ParamField>
 
 <ParamField path="tokenizer" type="AutoTokenizer" required>
-  The tokenizer matching the model checkpoint. Used by `DataCollatorWithPadding` to pad batches dynamically and saved alongside model weights by `train_model()`.
+  The tokenizer matching the model checkpoint. Passed to the `Trainer` as `processing_class=tokenizer` and to `DataCollatorWithPadding` for dynamic padding. Also saved alongside model weights by `train_model()`.
 </ParamField>
 
 <ParamField path="output_dir" type="str" required>

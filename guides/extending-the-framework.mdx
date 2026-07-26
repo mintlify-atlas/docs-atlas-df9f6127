@@ -202,9 +202,10 @@ The framework is designed to grow along several research dimensions. Items below
 <Note>
   **The reviewer intervention is scaffolded but not yet active.**
 
-  `apply_reviewer_intervention()` exists as a commented-out scaffold in `src/interventions.py`. Its current body raises `NotImplementedError`:
+  `apply_reviewer_intervention()` exists as a commented-out scaffold in `src/interventions.py`. The entire function is wrapped in a triple-quoted string (Python's block-comment convention), so it is not currently active. Its body raises `NotImplementedError`:
 
   ```python
+  '''
   def apply_reviewer_intervention(
       model: PreTrainedModel,
       clean_dataset: Dataset,
@@ -216,9 +217,11 @@ The framework is designed to grow along several research dimensions. Items below
       This will be implemented after the evaluation
       pipeline is complete.
       """
+
       raise NotImplementedError(
           "Reviewer intervention will be implemented in Phase 2."
       )
+  '''
   ```
 
   The `reviewer_intervention.png` figure that the current experiment generates is produced by `plot_reviewer_intervention()` in `src/visualization.py`, which annotates the existing persistence curve with a marker at `reviewer.checkpoint_ratio`. It does not yet represent a separate trained reviewer model. Full implementation is planned for Phase 2.

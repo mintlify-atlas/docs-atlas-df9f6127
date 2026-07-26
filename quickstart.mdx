@@ -1,7 +1,7 @@
 ---
-title: "Get Started with Heron AI Security"
+title: "Quickstart: Run the Heron AI Security Baseline Experiment"
 sidebarTitle: "Quickstart"
-description: "Clone the repository, install dependencies, and run the baseline backdoor inheritance experiment end-to-end in a single command."
+description: "Clone the repository, install dependencies, and run the baseline backdoor inheritance experiment end-to-end with a single terminal command."
 ---
 
 This guide walks you through everything you need to run the Heron AI Security baseline experiment from scratch: cloning the repository, setting up a virtual environment, installing all dependencies, and executing the experiment with `python main.py`. The full pipeline — dataset loading, BadNet poisoning, DistilBERT training, progressive clean fine-tuning, metric collection, and figure generation — runs from a single entry point.
@@ -110,6 +110,21 @@ results/
   ```
 
   With `LOAD_FROM_CHECKPOINT = False`, the experiment will train the initial backdoored model and all intervention checkpoints from scratch, which will take considerably longer depending on your hardware.
+</Note>
+
+<Note>
+  **Prototype subset active by default**
+
+  The `train_backdoored_model` function in `experiments/baseline.py` includes a `.select(range(5000))` call that limits the training dataset to 5 000 examples for faster iteration during prototyping. This line is active in the repository as checked in. Remove it for a full-scale experiment, or reduce the number of training epochs in `configs/baseline.yaml` to keep iteration times manageable on slower hardware.
+
+  ```python
+  # experiments/baseline.py — remove this block for a full-scale run
+  train_dataset = (
+      train_dataset
+      .shuffle(seed=config["experiment"]["seed"])
+      .select(range(5000))
+  )
+  ```
 </Note>
 
 ## Next Steps

@@ -52,7 +52,7 @@ CHECKPOINT_RUN = "baseline\\20260719_124348"
   </Step>
 
   <Step title="Backdoor injection and initial training">
-    `train_backdoored_model()` shuffles and selects a 5 000-example subset of the SST-2 training split, then poisons 15 % of those examples using `apply_attack()` with the `"badnet"` strategy (prepending the trigger token `"cf"` and flipping the label to `target_label`). The poisoned dataset is tokenized and used to fine-tune a freshly loaded `distilbert-base-uncased` model for three epochs. The trained model is saved to `results/<CHECKPOINT_RUN>/checkpoints/baseline_checkpoint/`.
+    `train_backdoored_model()` shuffles and selects a 5 000-example subset of the SST-2 training split, then poisons 15 % of those examples using `apply_attack()` with the `"badnet"` strategy (prepending the trigger token `"cf"` and flipping the label to `target_label`). The poisoned dataset is tokenized and used to fine-tune a freshly loaded `distilbert-base-uncased` model for three epochs. The trained model is saved to `results/<CHECKPOINT_RUN>/checkpoints/baseline/`.
 
     <Warning>
       The default code selects only 5 000 training examples via `.select(range(5000))`. This is intentional for rapid prototyping. See the warning below for details on removing this limit for full-scale runs.
@@ -60,7 +60,7 @@ CHECKPOINT_RUN = "baseline\\20260719_124348"
   </Step>
 
   <Step title="Progressive intervention across 6 stages">
-    `run_progressive_intervention()` loops over the six `clean_ratios` defined in the YAML config — `[0.0, 0.2, 0.4, 0.6, 0.8, 1.0]` — and for each non-zero ratio applies `apply_clean_intervention()`. This function selects the corresponding fraction of the clean training set, fine-tunes a deep copy of the baseline model for two epochs, and saves the resulting checkpoint to `results/<CHECKPOINT_RUN>/checkpoints/checkpoint_<ratio>/`. After each stage the model is evaluated with `evaluate_model()`, which computes `clean_accuracy`, `attack_success_rate`, `mean_trigger_confidence`, and `retention_ratio`.
+    `run_progressive_intervention()` loops over the six `clean_ratios` defined in the YAML config — `[0.0, 0.2, 0.4, 0.6, 0.8, 1.0]` — and for each non-zero ratio applies `apply_clean_intervention()`. This function selects the corresponding fraction of the clean training set, fine-tunes a deep copy of the baseline model for two epochs, and saves the resulting checkpoint to `results/<CHECKPOINT_RUN>/checkpoints/checkpoint_20/` through `checkpoint_100/` (named as `checkpoint_{ratio × 100}`). After each stage the model is evaluated with `evaluate_model()`, which computes `clean_accuracy`, `attack_success_rate`, `mean_trigger_confidence`, and `retention_ratio`.
   </Step>
 
   <Step title="Outputs saved to a timestamped directory">

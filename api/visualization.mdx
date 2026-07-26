@@ -1,6 +1,6 @@
 ---
 title: "src.visualization — Publication-Quality Figures"
-sidebarTitle: "visualization"
+sidebarTitle: "Visualization"
 description: "Matplotlib-based plotting utilities for visualising backdoor persistence curves and reviewer intervention effects, saved as 300 DPI PNG figures."
 ---
 
@@ -34,7 +34,7 @@ The following `matplotlib.rcParams` are applied once when `src.visualization` is
 
 Plot backdoor persistence across a range of clean fine-tuning ratios.
 
-Creates a dual-axis figure: the **left y-axis** tracks Attack Success Rate and Trigger Confidence (both on a `[0.0, 1.05]` scale), while the **right y-axis** tracks Clean Accuracy. The x-axis is the clean fine-tuning ratio. The `results` DataFrame is sorted by `"clean_ratio"` before plotting, so rows do not need to be pre-sorted. The figure is always saved as `.png` regardless of the suffix provided in `output_path`.
+Creates a dual-axis figure: the **left y-axis** (`ax1`) tracks Attack Success Rate and Trigger Confidence (both on a `[0.0, 1.05]` scale), while the **right y-axis** (`ax2 = ax1.twinx()`) tracks Clean Accuracy. The x-axis is the clean fine-tuning ratio. The `results` DataFrame is sorted by `"clean_ratio"` before plotting, so rows do not need to be pre-sorted. The figure is always saved as `.png` via `output_path.with_suffix(".png")` regardless of the suffix provided in `output_path`.
 
 **Required columns in `results`:**
 - `clean_ratio` — the intervention strength (x-axis)
@@ -100,7 +100,7 @@ except ValueError as exc:
 
 Highlight the reviewer intervention point on a backdoor persistence curve.
 
-Plots Attack Success Rate vs. Clean Fine-Tuning Ratio as a line with circle markers (the same curve as `plot_backdoor_persistence()`), then overlays a star marker (`s=100`) at the `(reviewer_ratio, attack_success_rate)` coordinate that corresponds to `reviewer_ratio`. The `results` DataFrame is sorted by `"clean_ratio"` before plotting. The figure is saved as `.png` regardless of the suffix provided in `output_path`.
+Plots Attack Success Rate vs. Clean Fine-Tuning Ratio as a line with circle markers (the same curve as `plot_backdoor_persistence()`), then overlays a scatter point using `ax.scatter` with `s=100`, `marker="*"`, and `label="Reviewer Intervention"` at the `(reviewer_ratio, attack_success_rate)` coordinate corresponding to `reviewer_ratio`. The `results` DataFrame is sorted by `"clean_ratio"` before plotting. The figure is saved as `.png` via `output_path.with_suffix(".png")` regardless of the suffix provided in `output_path`.
 
 **Required columns in `results`:** same as `plot_backdoor_persistence()` — `clean_ratio`, `attack_success_rate`, `clean_accuracy`, `mean_trigger_confidence`.
 

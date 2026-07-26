@@ -1,7 +1,7 @@
 ---
 title: "src.interventions — Clean Fine-Tuning Interventions"
-sidebarTitle: "interventions"
-description: "Intervention strategies for studying backdoor inheritance, including progressive clean fine-tuning that always operates on a deep copy of the original model."
+sidebarTitle: "Interventions"
+description: "Intervention strategies for studying backdoor inheritance: progressive clean fine-tuning that always operates on a deep copy of the original model."
 ---
 
 The `interventions` module implements strategies for attenuating or removing backdoor behaviour from a poisoned model after training. It does not compute metrics, produce plots, or orchestrate experiments — it takes a poisoned model as input and returns a new model that has been subjected to an intervention. A critical design invariant is that the original model is **never modified**: every intervention function operates exclusively on a `deepcopy`, so the caller always retains the original poisoned model for baseline comparison. The reviewer-based intervention (`apply_reviewer_intervention`) is scaffolded for Phase 2 and currently raises `NotImplementedError`.
